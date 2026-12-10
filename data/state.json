@@ -12,7 +12,15 @@
   "quarterlyCounts": {},
   "bossCompleted": {},
   "journals": {},
-  "commutePicks": {},
+  "commutePicks": {
+    "2026-12-10": {
+      "focus": [],
+      "alt": [
+        "영어 팟캐스트·비즈니스 오디오북 청취",
+        "호흡 명상 5분으로 에너지 회복"
+      ]
+    }
+  },
   "commuteNotes": {
     "2026-12-10": "orca로 iris 내 데이터가 미기재 사항 체크 및 조정\n"
   },
