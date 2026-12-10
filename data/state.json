@@ -31,7 +31,9 @@
   "weeklyCounts": {},
   "monthlyCounts": {},
   "quarterlyCounts": {},
-  "bossCompleted": {},
+  "bossCompleted": {
+    "b2_4": true
+  },
   "journals": {},
   "commutePicks": {
     "2026-12-10": {
