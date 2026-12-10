@@ -2,7 +2,7 @@
   "selectedDate": "2026-12-10",
   "selectedMonth": "2026-12",
   "selectedCell": {
-    "areaId": "identity",
+    "areaId": "family",
     "idx": 0
   },
   "levelAccordionOpen": false,
@@ -10,19 +10,22 @@
   "dailyLogs": {
     "2026-12-10": {
       "d1": true,
-      "d9": true
+      "d9": true,
+      "d2": true
     }
   },
   "mandalartCounts": {
     "2026-12": {
       "health:0": 1,
-      "identity:0": 1
+      "identity:0": 1,
+      "family:0": 1
     }
   },
   "dailyCellLocks": {
     "2026-12-10": {
       "health:0": true,
-      "identity:0": true
+      "identity:0": true,
+      "family:0": true
     }
   },
   "weeklyCounts": {},
