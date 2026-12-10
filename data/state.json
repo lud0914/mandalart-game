@@ -12,7 +12,7 @@
       "d1": true,
       "d9": true,
       "d2": true,
-      "d5": true
+      "d5": false
     }
   },
   "mandalartCounts": {
@@ -20,15 +20,14 @@
       "health:0": 1,
       "identity:0": 1,
       "family:0": 1,
-      "time:3": 1
+      "time:3": 0
     }
   },
   "dailyCellLocks": {
     "2026-12-10": {
       "health:0": true,
       "identity:0": true,
-      "family:0": true,
-      "time:3": true
+      "family:0": true
     }
   },
   "cellMemos": {
