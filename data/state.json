@@ -1,0 +1,21 @@
+{
+  "selectedDate": "2026-12-10",
+  "selectedMonth": "2026-12",
+  "selectedCell": null,
+  "levelAccordionOpen": false,
+  "autoSync": true,
+  "dailyLogs": {},
+  "mandalartCounts": {},
+  "dailyCellLocks": {},
+  "weeklyCounts": {},
+  "monthlyCounts": {},
+  "quarterlyCounts": {},
+  "bossCompleted": {},
+  "journals": {},
+  "commutePicks": {},
+  "commuteNotes": {},
+  "customCommuteTasks": {
+    "focus": [],
+    "alt": []
+  }
+}
