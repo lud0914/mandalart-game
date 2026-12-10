@@ -2,8 +2,8 @@
   "selectedDate": "2026-12-10",
   "selectedMonth": "2026-12",
   "selectedCell": {
-    "areaId": "family",
-    "idx": 0
+    "areaId": "time",
+    "idx": 3
   },
   "levelAccordionOpen": false,
   "autoSync": true,
@@ -11,21 +11,24 @@
     "2026-12-10": {
       "d1": true,
       "d9": true,
-      "d2": true
+      "d2": true,
+      "d5": true
     }
   },
   "mandalartCounts": {
     "2026-12": {
       "health:0": 1,
       "identity:0": 1,
-      "family:0": 1
+      "family:0": 1,
+      "time:3": 1
     }
   },
   "dailyCellLocks": {
     "2026-12-10": {
       "health:0": true,
       "identity:0": true,
-      "family:0": true
+      "family:0": true,
+      "time:3": true
     }
   },
   "cellMemos": {
