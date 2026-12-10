@@ -129,9 +129,10 @@
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
             <h2 class="text-base font-bold text-white">🧩 월간 9×9 만다라트</h2>
-            <p class="text-xs text-slate-400">영역별 색상 투명도로 월간 누적 달성률을 표시합니다 · 셀 클릭 시 +1 기록 (하루 1회 제한)</p>
+            <p class="text-xs text-slate-400">영역별 색상 투명도로 월간 누적 달성률을 표시합니다 · 셀 클릭 시 +1 기록 & 메모 작성</p>
           </div>
           <div class="flex items-center gap-1.5">
+            <button onclick="openModal('memosModal')" class="px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-bold text-amber-300">📝 메모 모아보기</button>
             <button onclick="shiftMonth(-1)" class="px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-bold">◀</button>
             <span id="currentMonthLabel" class="text-xs sm:text-sm font-bold px-2 text-indigo-300">2026-12</span>
             <button onclick="shiftMonth(1)" class="px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-bold">▶</button>
@@ -142,9 +143,9 @@
           <div id="mandalartBoard" class="mandalart-grid min-w-[680px]"></div>
         </div>
 
-        <!-- Selected Cell Detail Panel -->
-        <div id="cellDetailPanel" class="mt-3 bg-slate-900/90 border border-slate-700 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3">
-          <div class="text-xs text-slate-400">만다라트 칸 또는 오늘 할 일을 클릭하면 상세 진행도와 오늘 기록 여부를 확인할 수 있습니다.</div>
+        <!-- Selected Cell Detail + Memo Panel -->
+        <div id="cellDetailPanel" class="mt-3 bg-slate-900/90 border border-slate-700 rounded-xl p-3.5 space-y-3">
+          <div class="text-xs text-slate-400">만다라트 칸 또는 오늘 할 일을 클릭하면 상세 진행도와 메모 작성/조회 창이 열립니다.</div>
         </div>
       </div>
 
@@ -259,6 +260,18 @@
         <div id="trendChart" class="grid grid-cols-7 gap-2 items-end h-36 pt-4"></div>
       </div>
     </section>
+  </div>
+
+  <!-- All Mandalart Memos Modal -->
+  <div id="memosModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+    <div class="bg-slate-800 border border-slate-700 rounded-2xl max-w-2xl w-full p-5 space-y-3 max-h-[85vh] flex flex-col">
+      <div class="flex justify-between items-center">
+        <h3 class="text-base font-bold text-white">📝 만다라트 메모 모아보기</h3>
+        <button onclick="closeModal('memosModal')" class="text-slate-400 hover:text-white text-sm">✕</button>
+      </div>
+      <input id="memoSearchInput" type="text" oninput="renderMemosModal()" placeholder="키워드나 영역명으로 메모 검색..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500" />
+      <div id="memosModalBody" class="overflow-y-auto space-y-2.5 pr-1 flex-1"></div>
+    </div>
   </div>
 
   <!-- Vision & Rules Modal -->
@@ -522,6 +535,14 @@
       }
     ];
 
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
     function getLocalToday() {
       const now = new Date();
       return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
@@ -563,6 +584,7 @@
         dailyLogs: {},
         mandalartCounts: {},
         dailyCellLocks: {},
+        cellMemos: {}, // { 'areaId:idx': [{ id, date, text }] }
         weeklyCounts: {},
         monthlyCounts: {},
         quarterlyCounts: {},
@@ -584,6 +606,7 @@
         const parsed = { ...defaultState(), ...JSON.parse(raw) };
         if (!parsed.customCommuteTasks) parsed.customCommuteTasks = { focus: [], alt: [] };
         if (!parsed.commuteNotes) parsed.commuteNotes = {};
+        if (!parsed.cellMemos) parsed.cellMemos = {};
         return parsed;
       } catch {
         return defaultState();
@@ -714,9 +737,9 @@
         banner.innerHTML = `
           <div class="bg-indigo-950/50 border border-indigo-700/50 rounded-xl px-3 py-2 space-y-1 text-xs">
             <div class="font-bold text-indigo-300">🚇 오늘 출퇴근 할 일 (어제 밤 픽)</div>
-            ${todayNote ? `<div class="text-indigo-100">✏️ 직접 입력: ${todayNote}</div>` : ''}
-            ${todayPicks.focus.length ? `<div class="text-sky-200">🚆 기본: ${todayPicks.focus.join(' · ')}</div>` : ''}
-            ${todayPicks.alt.length ? `<div class="text-amber-200">🚌 대안(멀미/서서): ${todayPicks.alt.join(' · ')}</div>` : ''}
+            ${todayNote ? `<div class="text-indigo-100">✏️ 직접 입력: ${escapeHtml(todayNote)}</div>` : ''}
+            ${todayPicks.focus.length ? `<div class="text-sky-200">🚆 기본: ${todayPicks.focus.map(escapeHtml).join(' · ')}</div>` : ''}
+            ${todayPicks.alt.length ? `<div class="text-amber-200">🚌 대안(멀미/서서): ${todayPicks.alt.map(escapeHtml).join(' · ')}</div>` : ''}
           </div>
         `;
       } else {
@@ -806,7 +829,7 @@
               <span class="w-4 h-4 rounded flex items-center justify-center text-[10px] font-bold shrink-0 ${
                 active ? (theme === 'sky' ? 'bg-sky-500 text-slate-950' : 'bg-amber-500 text-slate-950') : 'bg-slate-900 border border-slate-600 text-transparent'
               }">✓</span>
-              <span class="truncate">${item.text}</span>
+              <span class="truncate">${escapeHtml(item.text)}</span>
             </button>
             ${item.isCustom ? `<button onclick="removeCustomCommuteTask('${mode}', '${safeText}')" class="px-2 py-2 rounded-lg bg-slate-800 hover:bg-rose-900 text-slate-400 hover:text-rose-200 text-xs" title="삭제">✕</button>` : ''}
           </div>
@@ -837,15 +860,15 @@
       const todayNote = (state.commuteNotes[yesterdayKey] || '').trim();
       document.getElementById('commuteTabTodaySummary').innerHTML = `
         <div class="text-xs font-bold text-indigo-300 mb-2">📅 오늘(${dateKey}) 실행할 출퇴근 할 일 (어제 픽)</div>
-        ${todayNote ? `<div class="bg-indigo-950/60 border border-indigo-700/50 rounded-lg p-2.5 text-xs text-indigo-100 mb-2">✏️ 직접 입력: <b>${todayNote}</b></div>` : ''}
+        ${todayNote ? `<div class="bg-indigo-950/60 border border-indigo-700/50 rounded-lg p-2.5 text-xs text-indigo-100 mb-2">✏️ 직접 입력: <b>${escapeHtml(todayNote)}</b></div>` : ''}
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
           <div class="bg-slate-800/80 rounded-lg p-2.5 text-sky-200">
             <div class="font-bold mb-1">🚆 기본 할 일</div>
-            ${todayPicks.focus.length ? todayPicks.focus.map(x => `<div>• ${x}</div>`).join('') : '<div class="text-slate-400">선택된 항목 없음</div>'}
+            ${todayPicks.focus.length ? todayPicks.focus.map(x => `<div>• ${escapeHtml(x)}</div>`).join('') : '<div class="text-slate-400">선택된 항목 없음</div>'}
           </div>
           <div class="bg-slate-800/80 rounded-lg p-2.5 text-amber-200">
             <div class="font-bold mb-1">🚌 대안 모드 (멀미/서서)</div>
-            ${todayPicks.alt.length ? todayPicks.alt.map(x => `<div>• ${x}</div>`).join('') : '<div class="text-slate-400">선택된 항목 없음</div>'}
+            ${todayPicks.alt.length ? todayPicks.alt.map(x => `<div>• ${escapeHtml(x)}</div>`).join('') : '<div class="text-slate-400">선택된 항목 없음</div>'}
           </div>
         </div>
       `;
@@ -973,6 +996,7 @@
               const alpha = 0.08 + pct * 0.82;
               const isSelected = state.selectedCell && state.selectedCell.areaId === area.id && state.selectedCell.idx === cellIdx;
               const lockedToday = !!dateLocks[cellKey];
+              const hasMemo = (state.cellMemos[cellKey] || []).length > 0;
 
               cellsHtml.push(`
                 <button onclick="clickMandalartCell('${area.id}', ${cellIdx})"
@@ -980,8 +1004,9 @@
                     isSelected ? 'ring-2 ring-white border-white' : 'border-slate-700/80'
                   } ${extraBorder}"
                   style="background-color:${hexToRgba(area.color, alpha)}">
+                  ${hasMemo ? '<span class="absolute top-0.5 left-0.5 text-[8px] leading-none" title="메모 있음">📝</span>' : ''}
                   ${lockedToday ? '<span class="absolute top-0.5 right-0.5 w-1.5 h-1.5 rounded-full bg-emerald-400"></span>' : ''}
-                  <span class="text-[8.5px] sm:text-[9px] font-semibold text-slate-100 leading-tight line-clamp-3 mt-0.5">${cell.title}</span>
+                  <span class="text-[8.5px] sm:text-[9px] font-semibold text-slate-100 leading-tight line-clamp-3 mt-1">${cell.title}</span>
                   <span class="text-[8px] font-bold ${pct >= 1 ? 'text-amber-200' : 'text-slate-200/90'}">${count}/${target}</span>
                 </button>
               `);
@@ -1003,7 +1028,7 @@
       if (!state.mandalartCounts[monthKey]) state.mandalartCounts[monthKey] = {};
 
       if (state.dailyCellLocks[dateKey][cellKey]) {
-        showToast('오늘 이미 기록한 칸입니다 (하루 1회 제한)');
+        showToast('오늘 이미 기록한 칸입니다 (메모는 계속 추가 가능)');
       } else {
         state.mandalartCounts[monthKey][cellKey] = (state.mandalartCounts[monthKey][cellKey] || 0) + 1;
         state.dailyCellLocks[dateKey][cellKey] = true;
@@ -1038,6 +1063,35 @@
       }
     }
 
+    function addCellMemo(areaId, idx) {
+      const input = document.getElementById('cellMemoInput');
+      const text = (input.value || '').trim();
+      if (!text) return;
+      const cellKey = `${areaId}:${idx}`;
+      if (!state.cellMemos[cellKey]) state.cellMemos[cellKey] = [];
+      state.cellMemos[cellKey].unshift({
+        id: Date.now().toString(36),
+        date: state.selectedDate,
+        text
+      });
+      input.value = '';
+      saveState();
+      renderMandalart();
+      showToast('메모를 저장했습니다!');
+    }
+
+    function deleteCellMemo(areaId, idx, memoId) {
+      const cellKey = `${areaId}:${idx}`;
+      if (!state.cellMemos[cellKey]) return;
+      state.cellMemos[cellKey] = state.cellMemos[cellKey].filter(m => m.id !== memoId);
+      saveState();
+      renderMandalart();
+      if (!document.getElementById('memosModal').classList.contains('hidden')) {
+        renderMemosModal();
+      }
+      showToast('메모를 삭제했습니다.');
+    }
+
     function renderCellDetail() {
       const panel = document.getElementById('cellDetailPanel');
       if (!state.selectedCell) return;
@@ -1050,26 +1104,110 @@
       const target = getCellTarget(areaId, idx, monthKey);
       const pct = Math.min(100, Math.round((count / target) * 100));
       const lockedToday = !!(state.dailyCellLocks[state.selectedDate] || {})[cellKey];
+      const memos = state.cellMemos[cellKey] || [];
 
       panel.innerHTML = `
-        <div class="flex items-center gap-3">
-          <span class="text-xl">${area.icon}</span>
-          <div>
-            <div class="text-xs font-bold" style="color:${area.color}">${area.name} · ${monthKey}</div>
-            <div class="text-sm font-bold text-white">${cell.title}</div>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="text-xl">${area.icon}</span>
+            <div>
+              <div class="text-xs font-bold" style="color:${area.color}">${area.name} · ${monthKey}</div>
+              <div class="text-sm font-bold text-white">${cell.title}</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="text-right">
+              <div class="text-xs font-extrabold text-white">${count} / ${target} (${pct}%)</div>
+              <div class="text-[11px] ${lockedToday ? 'text-emerald-400' : 'text-slate-400'}">${lockedToday ? '✓ 오늘 기록 완료' : '오늘 미기록'}</div>
+            </div>
+            ${lockedToday
+              ? `<button onclick="undoTodayCell('${areaId}', ${idx})" class="px-3 py-1.5 rounded-lg bg-rose-900/60 hover:bg-rose-800 border border-rose-700 text-xs font-bold text-rose-200">오늘 기록 취소</button>`
+              : `<button onclick="clickMandalartCell('${areaId}', ${idx})" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white">+1 기록</button>`
+            }
           </div>
         </div>
-        <div class="flex items-center gap-3">
-          <div class="text-right">
-            <div class="text-xs font-extrabold text-white">${count} / ${target} (${pct}%)</div>
-            <div class="text-[11px] ${lockedToday ? 'text-emerald-400' : 'text-slate-400'}">${lockedToday ? '✓ 오늘 기록 완료' : '오늘 미기록'}</div>
+
+        <div class="border-t border-slate-800 pt-3 space-y-2">
+          <div class="flex gap-2">
+            <input id="cellMemoInput" type="text" placeholder="${state.selectedDate} 메모 남기기 (예: A사 단가 10% 인상 제안 완료)" onkeydown="if(event.key==='Enter') addCellMemo('${areaId}', ${idx})" class="flex-1 bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+            <button onclick="addCellMemo('${areaId}', ${idx})" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-xs font-bold text-white shrink-0">📝 메모 저장</button>
           </div>
-          ${lockedToday
-            ? `<button onclick="undoTodayCell('${areaId}', ${idx})" class="px-3 py-1.5 rounded-lg bg-rose-900/60 hover:bg-rose-800 border border-rose-700 text-xs font-bold text-rose-200">오늘 기록 취소</button>`
-            : `<button onclick="clickMandalartCell('${areaId}', ${idx})" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white">+1 기록</button>`
-          }
+          ${memos.length ? `
+            <div class="max-h-36 overflow-y-auto space-y-1.5 pr-1">
+              ${memos.map(m => `
+                <div class="flex items-start justify-between gap-2 bg-slate-800/70 border border-slate-700/70 rounded-lg px-2.5 py-1.5 text-xs">
+                  <div class="min-w-0">
+                    <span class="text-[10px] font-bold text-indigo-300 mr-1.5">[${m.date}]</span>
+                    <span class="text-slate-200 break-words">${escapeHtml(m.text)}</span>
+                  </div>
+                  <button onclick="deleteCellMemo('${areaId}', ${idx}, '${m.id}')" class="text-slate-500 hover:text-rose-400 text-[11px] shrink-0" title="삭제">✕</button>
+                </div>
+              `).join('')}
+            </div>
+          ` : '<div class="text-[11px] text-slate-500">아직 작성된 메모가 없습니다.</div>'}
         </div>
       `;
+    }
+
+    function renderMemosModal() {
+      const q = (document.getElementById('memoSearchInput').value || '').trim().toLowerCase();
+      const body = document.getElementById('memosModalBody');
+      const items = [];
+
+      MANDALART_AREAS.forEach(area => {
+        area.cells.forEach((cell, idx) => {
+          const cellKey = `${area.id}:${idx}`;
+          const memos = state.cellMemos[cellKey] || [];
+          if (!memos.length) return;
+          const filtered = q
+            ? memos.filter(m =>
+                m.text.toLowerCase().includes(q) ||
+                area.name.toLowerCase().includes(q) ||
+                cell.title.toLowerCase().includes(q) ||
+                m.date.includes(q)
+              )
+            : memos;
+          if (filtered.length) {
+            items.push({ area, cell, idx, memos: filtered });
+          }
+        });
+      });
+
+      if (!items.length) {
+        body.innerHTML = '<div class="text-xs text-slate-400 py-8 text-center">저장된 메모가 없습니다. 만다라트 칸을 클릭해 메모를 남겨보세요!</div>';
+        return;
+      }
+
+      body.innerHTML = items.map(item => `
+        <div class="bg-slate-900/80 border border-slate-700 rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <button onclick="jumpToCell('${item.area.id}', ${item.idx})" class="text-left hover:underline">
+              <span class="text-xs font-bold" style="color:${item.area.color}">${item.area.icon} ${item.area.name}</span>
+              <span class="text-xs font-bold text-white ml-1.5">· ${item.cell.title}</span>
+            </button>
+            <span class="text-[10px] text-slate-400">${item.memos.length}건</span>
+          </div>
+          <div class="space-y-1">
+            ${item.memos.map(m => `
+              <div class="flex items-start justify-between gap-2 bg-slate-800/70 rounded-lg px-2.5 py-1.5 text-xs">
+                <div>
+                  <span class="text-[10px] font-bold text-indigo-300 mr-1.5">[${m.date}]</span>
+                  <span class="text-slate-200">${escapeHtml(m.text)}</span>
+                </div>
+                <button onclick="deleteCellMemo('${item.area.id}', ${item.idx}, '${m.id}')" class="text-slate-500 hover:text-rose-400 text-[11px] shrink-0">✕</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function jumpToCell(areaId, idx) {
+      state.selectedCell = { areaId, idx };
+      closeModal('memosModal');
+      switchTab('main');
+      renderMandalart();
+      document.getElementById('cellDetailPanel').scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
     function renderBossFights() {
@@ -1246,6 +1384,9 @@
       if (id === 'syncModal') {
         document.getElementById('pinInput').value = localStorage.getItem(PIN_KEY) || '';
         document.getElementById('autoSyncCheck').checked = !!state.autoSync;
+      } else if (id === 'memosModal') {
+        document.getElementById('memoSearchInput').value = '';
+        renderMemosModal();
       }
       document.getElementById(id).classList.remove('hidden');
     }
