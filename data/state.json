@@ -2,24 +2,27 @@
   "selectedDate": "2026-12-10",
   "selectedMonth": "2026-12",
   "selectedCell": {
-    "areaId": "health",
+    "areaId": "identity",
     "idx": 0
   },
   "levelAccordionOpen": false,
   "autoSync": true,
   "dailyLogs": {
     "2026-12-10": {
-      "d1": true
+      "d1": true,
+      "d9": true
     }
   },
   "mandalartCounts": {
     "2026-12": {
-      "health:0": 1
+      "health:0": 1,
+      "identity:0": 1
     }
   },
   "dailyCellLocks": {
     "2026-12-10": {
-      "health:0": true
+      "health:0": true,
+      "identity:0": true
     }
   },
   "weeklyCounts": {},
